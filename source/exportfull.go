@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 )
 
 // Full export: EVERY table of a game install as .res, plus a readable .csv of each table that is checked to
@@ -137,7 +138,7 @@ func writeCSVs(schema map[string][]resField, resDir, csvDir string, files []stri
 			return nil, err
 		}
 		fields, ok := schema[schemaKey(n)]
-		inferred := false
+		inferred, auto := false, false
 		var rows []resRow
 		var rerr error
 		if ok {
@@ -149,6 +150,16 @@ func writeCSVs(schema map[string][]resField, resDir, csvDir string, files []stri
 			for _, fb := range inferredSchema()[schemaKey(n)] {
 				if r2, e2 := readRes(fb, orig); e2 == nil && roundTrip(fb, resToCSV(fb, r2), orig) == "" {
 					fields, rows, rerr, ok, inferred = fb, r2, nil, true, true
+					break
+				}
+			}
+		}
+		if (!ok || rerr != nil) && !inferred {
+			// nothing known for this table (new or changed by a game update): search a layout in its bytes. It is
+			// accepted only when it reproduces the table's own closing checksum and converts back byte for byte.
+			for _, fb := range inferLayouts(orig, 25*time.Second) {
+				if r2, e2 := readRes(fb, orig); e2 == nil && roundTrip(fb, resToCSV(fb, r2), orig) == "" {
+					fields, rows, rerr, ok, inferred, auto = fb, r2, nil, true, true, true
 					break
 				}
 			}
@@ -169,6 +180,8 @@ func writeCSVs(schema map[string][]resField, resDir, csvDir string, files []stri
 		st := "ROUND-TRIP OK"
 		if why := roundTrip(fields, csv, orig); why != "" {
 			st = "NOT LOSSLESS - " + why + " (keep the .res as the master)"
+		} else if auto {
+			st = "ROUND-TRIP OK (layout inferred AUTOMATICALLY from the table bytes - the closing checksum proves it, the column types are a best guess)"
 		} else if inferred {
 			st = "ROUND-TRIP OK (layout inferred from the table bytes)"
 		}

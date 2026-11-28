@@ -175,6 +175,9 @@ func (a *App) ExportRef(o ExportOpts) int {
 				if x.inferred {
 					usedInferred[schemaKey(x.file)] = x.fields
 				}
+				if strings.Contains(x.status, "AUTOMATICALLY") {
+					log.Info("%s/%s: layout found automatically from the table bytes (checksum proven, types are a best guess)", g.dir, x.file)
+				}
 				if !strings.HasPrefix(x.status, "ROUND-TRIP OK") {
 					bad++
 					log.Warn("%s/%s: %s", g.dir, x.file, x.status)
