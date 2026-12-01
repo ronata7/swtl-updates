@@ -1,18 +1,18 @@
 {
-  "version": "2.26.3",
-  "released": "2026-11-24T04:20:09Z",
-  "notes": "fix more stuffs",
+  "version": "2.27.0",
+  "released": "2026-12-01T04:40:36Z",
+  "notes": "some stuff",
   "files": [
     {
       "path": "README.txt",
       "size": 14021,
-      "sha256": "ebfb78dc9018f20196e45adb5854f8614d40be5186ca899245ba6bd6addc4d9d",
+      "sha256": "9693faf18af12f48d878af9f2a00c8c714778491d4d07e80cb89983f93f2a36c",
       "kind": "docs"
     },
     {
       "path": "SWTLUpdater.exe",
-      "size": 7144448,
-      "sha256": "b65bb3ca87448912a7ff90ee30d4aeaec362b2f0fd298394a6add24c1ef7a223",
+      "size": 7181824,
+      "sha256": "278f8322e4fc9b4df046d6e02b75666300ce66e0c7abf3fe1fbd7a3fb0f36e50",
       "kind": "app"
     }
   ],
